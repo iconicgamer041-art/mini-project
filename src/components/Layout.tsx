@@ -1,0 +1,12 @@
+import { ChevronRight, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import Sidebar from './Sidebar'
+
+const titles: Record<string, string> = { '/': 'Dashboard', '/live': 'Live detection', '/history': 'Detection history', '/evidence': 'Evidence gallery', '/analytics': 'Analytics', '/classroom-analytics': 'Classroom analytics', '/testing': 'AI testing', '/cameras': 'Camera management', '/ai-settings': 'AI settings', '/privacy': 'Privacy settings' }
+export default function Layout({ children }: { children: React.ReactNode }) {
+  const location = useLocation(); const [mobileOpen, setMobileOpen] = useState(false)
+  const [theme, setTheme] = useState<'light'|'dark'>(() => localStorage.getItem('classwatch.theme') === 'dark' ? 'dark' : 'light')
+  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('classwatch.theme',theme) }, [theme])
+  return <div className="app-shell"><div className={`mobile-overlay ${mobileOpen ? 'show' : ''}`} onClick={() => setMobileOpen(false)} /><div className={`sidebar-wrap ${mobileOpen ? 'open' : ''}`}><button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={20} /></button><Sidebar /></div><main className="main-area"><header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={19} /></button><div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14} /><b>{titles[location.pathname] ?? 'Dashboard'}</b></div><div className="topbar-right"><span className="local-badge"><span className="green-dot" /> Local environment</span><button className="icon-button theme-toggle" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button><Link className="secure-label" to="/privacy"><ShieldCheck size={15} /> Privacy-first</Link></div></header><div className="page-content">{children}<footer className="footer"><span>ClassWatch <span className="footer-dot">·</span> Classroom monitoring</span><span>Local workspace <span className="footer-dot">·</span> Backend not connected</span></footer></div></main></div>
+}

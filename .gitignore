@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env*
+coverage/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+data/*.sqlite3
+backend/.env
+backend/models/*.pt
+backend/storage/evidence/*
+backend/storage/debug-tests/*
+runs/
+
+# Keep local classroom imagery, generated databases, models, and runtime artifacts private
+backend/storage/
+data/
+datasets/**/images/
+backend/tests/assets/*.jpg
+backend/tests/assets/*.png
+backend/tests/eval_data/
+!**/.env.example
+!**/.env.example.*
+
