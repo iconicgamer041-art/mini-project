@@ -10,7 +10,18 @@ The Netlify build points the browser to `http://127.0.0.1:8000`, so YOLO inferen
 
 The backend allows the current Netlify origin in CORS by default. If the Netlify site URL changes, update `CLASSWATCH_CORS_ORIGINS` in `backend/.env` to include the exact HTTPS origin, restart FastAPI, and redeploy the frontend. Do not put `CLASSWATCH_ADMIN_TOKEN` in Netlify or any `VITE_` variable; keep it in `backend/.env` and enter it only on Privacy Settings. Evidence stays disabled by default.
 
-The local backend must remain running while using the hosted site. The browser tab and backend need to be on the same computer. If the browser denies loopback access, open the site's permissions and allow loopback/local network access, then reload the page and click **Connect local AI** again.
+The local backend must remain running while using the hosted site. On the same computer, use **Connect local AI** and grant the browser's loopback permission. On a phone or another device, `127.0.0.1` points to that device and cannot reach the laptop. Use the private HTTPS setup below instead.
+
+### Use the laptop AI from an iPhone or another device
+
+The site is hosted over HTTPS, so a remote device needs a secure route to the laptop. Use Tailscale Serve (private to devices in your Tailscale network; do not use Funnel or a public tunnel):
+
+1. Install Tailscale on the laptop and phone, and sign in to the same tailnet. Keep both connected.
+2. Start FastAPI on the laptop as usual, listening on `127.0.0.1:8000`.
+3. In PowerShell on Windows, run `tailscale serve 8000`, then `tailscale serve status`. If Tailscale asks to enable HTTPS for your tailnet, enable it. Copy the HTTPS `https://<laptop-name>.<tailnet>.ts.net` URL shown for the service.
+4. On the phone, open the deployed ClassWatch site, tap **Set AI address**, paste that HTTPS hostname, and tap **Save and reconnect**. Then tap **Check AI connection**.
+
+The backend CORS configuration must include the exact deployed Netlify site origin in `CLASSWATCH_CORS_ORIGINS`. Keep the laptop awake, FastAPI running, and Tailscale connected while monitoring. The API address is stored only in that browser. Admin authorization (for example, Privacy Settings) must also be verified separately on each device. Tailscale Serve shares the service only with authorized devices in your tailnet; do not enable Tailscale Funnel.
 
 ## Windows setup (RTX 3050 CUDA)
 

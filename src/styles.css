@@ -121,6 +121,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .local-ai-connect:disabled { opacity:.65; cursor:wait; }
 .local-ai-connect.connected { border-color:var(--green); color:var(--green); }
 .local-connect-error { max-width:270px; color:var(--red); font-size:11px; }
+.api-settings-backdrop { position:fixed; z-index:80; inset:0; display:grid; place-items:center; padding:18px; background:rgb(0 0 0 / 48%); backdrop-filter:blur(3px); }
+.api-settings-dialog { position:relative; width:min(100%, 480px); padding:26px; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:0 24px 80px rgb(0 0 0 / 22%); }
+.api-settings-close { position:absolute; top:13px; right:13px; }
+.api-dialog-icon { display:grid; width:40px; height:40px; margin-bottom:16px; place-items:center; background:var(--surface-muted); border:1px solid var(--border); border-radius:10px; }
+.api-settings-dialog h2 { margin:0; padding-right:20px; font-size:18px; letter-spacing:-.3px; }
+.api-settings-dialog > p { margin:10px 0 20px; color:var(--text-secondary); font-size:12px; line-height:1.65; }
+.api-settings-dialog code { padding:1px 4px; background:var(--surface-muted); border-radius:4px; font-size:.95em; }
+.api-settings-dialog form { display:flex; flex-direction:column; gap:11px; }
+.api-settings-error { padding:9px 11px; color:var(--red); background:var(--red-bg); border:1px solid color-mix(in srgb, var(--red) 30%, var(--border)); border-radius:7px; font-size:11px; }
+.api-settings-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:7px; }
 .icon-button { position: relative; display: grid; width: 34px; height: 34px; place-items: center; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 7px; }
 .icon-button:hover { background: var(--surface-muted); border-color: var(--border); }
 .notification-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; background: var(--text-secondary); border: 1px solid var(--surface); border-radius: 50%; }
@@ -534,7 +544,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .topbar { height: 56px; gap: 10px; padding: 0 16px; }
   .mobile-menu { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; }
   .breadcrumbs { flex: 1; }
-  .topbar-right { gap: 8px; }
+  .topbar-right { gap: 6px; }
+  .local-ai-connect { gap:5px; padding:7px 8px; font-size:10px; }
+  .local-ai-connect span { max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .secure-label { display: none; }
   .page-content { padding: 23px 17px 16px; }
   .page-header { align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 18px; }
@@ -552,6 +564,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .evidence-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .history-toolbar { align-items: stretch; flex-direction: column; }
   .search-box { width: 100%; }
+}
+
+@media (max-width:520px) {
+  .api-settings-button span { display:none; }
+  .api-settings-dialog { padding:22px 18px 18px; }
+  .api-settings-actions .button { flex:1; padding:0 8px; }
 }
 @media (max-width: 520px) {
   .topbar { padding: 0 10px; }
