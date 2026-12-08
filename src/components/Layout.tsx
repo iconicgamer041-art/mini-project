@@ -71,7 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <button className="icon-button api-settings-close" onClick={() => setShowApiSettings(false)} aria-label="Close AI address settings"><X size={18}/></button>
         <span className="api-dialog-icon"><Radio size={19}/></span>
         <h2 id="api-settings-title">Connect this device to your AI computer</h2>
-        <p>Enter the laptop’s private HTTPS address. On the laptop, run <code>tailscale serve 8000</code>; install Tailscale on both devices and use the same account. Do not use a public tunnel.</p>
+        <p>Enter the laptop’s private HTTPS address. On the laptop, run <code>tailscale serve --bg 8000</code>; install Tailscale on both devices and use the same account. Do not use a public tunnel.</p>
         <form onSubmit={saveApiSettings}>
           <label className="field"><span className="field-label">Private backend address</span><input className="text-input" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" placeholder="https://laptop-name.tailnet.ts.net" value={apiOrigin} onChange={event => setApiOrigin(event.target.value)} required /></label>
           <small className="field-hint">Use the HTTPS hostname shown by <code>tailscale serve status</code>. This setting is saved only in this browser.</small>
