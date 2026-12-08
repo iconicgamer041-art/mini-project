@@ -116,6 +116,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .breadcrumbs b { color: var(--text); font-weight: 600; }
 .topbar-right { display: flex; align-items: center; gap: 15px; }
 .local-badge { display: flex; align-items: center; gap: 7px; padding: 6px 9px; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; font-size: 10px; }
+.local-ai-connect { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border); border-radius:999px; padding:7px 11px; background:var(--surface); color:var(--text); font-size:11px; font-weight:650; cursor:pointer; transition:background .15s ease,border-color .15s ease; }
+.local-ai-connect:hover:not(:disabled) { background:var(--surface-muted); border-color:var(--text-secondary); }
+.local-ai-connect:disabled { opacity:.65; cursor:wait; }
+.local-ai-connect.connected { border-color:var(--green); color:var(--green); }
+.local-connect-error { max-width:270px; color:var(--red); font-size:11px; }
 .icon-button { position: relative; display: grid; width: 34px; height: 34px; place-items: center; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 7px; }
 .icon-button:hover { background: var(--surface-muted); border-color: var(--border); }
 .notification-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; background: var(--text-secondary); border: 1px solid var(--surface); border-radius: 50%; }

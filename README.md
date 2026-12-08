@@ -4,6 +4,14 @@ Frontend and local AI inference service for detecting visible phones. The React 
 
 **Full-classroom performance has not been established.** This project currently has no consented, labeled footage covering the front, middle and back rows of a 70–80 student room. Tiling preserves detail from high-resolution camera frames, but cannot guarantee that a phone was captured with enough pixels or was visible.
 
+## Netlify frontend with local AI backend
+
+The Netlify build points the browser to `http://127.0.0.1:8000`, so YOLO inference and classroom frames stay on the computer running FastAPI. Start the backend on the same computer used to open the Netlify site. In the deployed site's top bar, click **Connect local AI** and grant Chrome's loopback network permission. This permission is required for a public HTTPS page to contact a service on your own computer.
+
+The backend allows the current Netlify origin in CORS by default. If the Netlify site URL changes, update `CLASSWATCH_CORS_ORIGINS` in `backend/.env` to include the exact HTTPS origin, restart FastAPI, and redeploy the frontend. Do not put `CLASSWATCH_ADMIN_TOKEN` in Netlify or any `VITE_` variable; keep it in `backend/.env` and enter it only on Privacy Settings. Evidence stays disabled by default.
+
+The local backend must remain running while using the hosted site. The browser tab and backend need to be on the same computer. If the browser denies loopback access, open the site's permissions and allow loopback/local network access, then reload the page and click **Connect local AI** again.
+
 ## Windows setup (RTX 3050 CUDA)
 
 Install Python 3.12 (Windows PyTorch does not currently support Python 3.13), Node.js, and an NVIDIA driver. If needed:

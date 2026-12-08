@@ -4,10 +4,10 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { Link } from 'react-router-dom'
 import { Card, CardHeading, EmptyState, PageHeader, StatusPill } from '../components/ui'
 import { getAdminToken } from '../services/adminAccess'
+import { apiFetch } from '../services/api'
 
 type Summary = { total_events: number; active_cameras: number; visible_detections: number; today_events: number; recent_events: { id: number; camera_id: string; camera_name: string; occurred_at: string; confidence: number; evidence_path?: string | null }[]; daily_activity: { date: string; day: string; count: number }[] }
 type CameraStatus = { camera_id: string; camera_name: string; status: 'active'|'idle'; processing_fps: number; visible_detections: number; frames_processed: number }
-const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 
 export default function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null)
@@ -19,7 +19,7 @@ export default function Dashboard() {
   const [deleting, setDeleting] = useState(false)
   const load = useCallback(async () => {
     try {
-      const [summaryResponse, cameraResponse] = await Promise.all([fetch(`${API}/summary`, { cache: 'no-store' }), fetch(`${API}/cameras`, { cache: 'no-store' })])
+      const [summaryResponse, cameraResponse] = await Promise.all([apiFetch('/summary'), apiFetch('/cameras')])
       if (!summaryResponse.ok || !cameraResponse.ok) throw new Error('Backend unavailable')
       setSummary(await summaryResponse.json() as Summary); setCameras(await cameraResponse.json() as CameraStatus[]); setApiError(false)
     } catch { setApiError(true) }
@@ -36,7 +36,7 @@ export default function Dashboard() {
     if (!window.confirm('Permanently delete all stored phone detection records and evidence images? Stop camera monitoring first; new detections can be recorded again while a camera is running.')) return
     setDeleting(true); setDeleteMessage(''); setDeleteError(false); setNeedsAdminVerification(false)
     try {
-      const response = await fetch(`${API}/admin/detections`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+      const response = await apiFetch('/admin/detections', { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
       const payload = await response.json().catch(() => null)
       if (!response.ok) throw new Error(payload?.detail || `Delete request returned HTTP ${response.status}`)
       await load()

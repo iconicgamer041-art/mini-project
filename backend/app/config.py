@@ -38,7 +38,7 @@ class Settings:
     evidence_enabled: bool = _bool("CLASSWATCH_EVIDENCE_ENABLED", False)
     admin_token: str = os.getenv("CLASSWATCH_ADMIN_TOKEN", "")
     cors_origins: tuple[str, ...] = tuple(
-        x.strip() for x in os.getenv("CLASSWATCH_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()
+        x.strip() for x in os.getenv("CLASSWATCH_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,https://genuine-arithmetic-8a7ea2.netlify.app").split(",") if x.strip()
     )
     database_path: Path = ROOT / "data" / "classwatch.sqlite3"
     evidence_dir: Path = ROOT / "backend" / "storage" / "evidence"

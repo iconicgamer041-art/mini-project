@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card, CardHeading, EmptyState, PageHeader, StatusPill } from '../components/ui'
+import { apiFetch } from '../services/api'
 
-const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 type ActivitySignal = { status: 'unavailable' | 'available'; count: number | null; reason: string }
 type Session = { session_id: string; camera_id: string; camera_name: string; started_at: string; ended_at: string | null; status: 'active'|'paused'|'ended'; duration_seconds: number; sample_count: number; people_detected_mean: number|null; people_detected_peak: number|null; mean_person_confidence: number|null; phone_events: number; timeline: { timestamp: string; visible_people_count: number; visible_confirmed_phones: number; visibility_status: string }[]; activity_signals: Record<string, ActivitySignal>; data_quality: { person_count: string; visibility: string; video_stored: boolean } }
 
@@ -15,7 +15,7 @@ export default function ClassroomAnalytics() {
   const [error, setError] = useState('')
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch(`${API}/classroom/sessions?limit=50`, { cache: 'no-store' })
+      const response = await apiFetch('/classroom/sessions?limit=50')
       if (!response.ok) throw new Error(`Backend returned HTTP ${response.status}`)
       const payload = await response.json() as { items: Session[] }
       setSessions(payload.items)

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Card, CardHeading, EmptyState, PageHeader, Select, StatusPill } from '../components/ui'
 
 import { getAIConfig, type AIConfig } from '../services/aiConfig'
+import { API, apiFetch } from '../services/api'
 
 
 
@@ -22,7 +23,6 @@ type Health = { status: string; model_ready: boolean; model: string; device: str
 
 
 
-const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 
 
 
@@ -64,19 +64,19 @@ export default function LiveDetection() {
   useEffect(() => {
     let cancelled = false
     if (!selected) { setClassroomSession(null); return }
-    fetch(`${API}/classroom/sessions/active?camera_id=${encodeURIComponent(cameraId)}`, { cache: 'no-store' }).then(async response => { if (!response.ok) throw new Error(`Session service returned HTTP ${response.status}`); return response.json() as Promise<ClassroomSession | null> }).then(session => { if (!cancelled) setClassroomSession(session) }).catch(() => { if (!cancelled) setClassroomSession(null) })
+    apiFetch(`/classroom/sessions/active?camera_id=${encodeURIComponent(cameraId)}`).then(async response => { if (!response.ok) throw new Error(`Session service returned HTTP ${response.status}`); return response.json() as Promise<ClassroomSession | null> }).then(session => { if (!cancelled) setClassroomSession(session) }).catch(() => { if (!cancelled) setClassroomSession(null) })
     return () => { cancelled = true }
   }, [selected, cameraId])
 
   async function beginClassroomSession() {
     setSessionBusy(true); setError('')
-    try { const cameraName = devices.find(d => d.deviceId === selected)?.label || 'Webcam'; const response = await fetch(`${API}/classroom/sessions`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({camera_id:cameraId,camera_name:cameraName}) }); const body = await response.json(); if (!response.ok) throw new Error(body?.detail || `Could not start session (HTTP ${response.status})`); setClassroomSession(body as ClassroomSession) }
+    try { const cameraName = devices.find(d => d.deviceId === selected)?.label || 'Webcam'; const response = await apiFetch('/classroom/sessions', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({camera_id:cameraId,camera_name:cameraName}) }); const body = await response.json(); if (!response.ok) throw new Error(body?.detail || `Could not start session (HTTP ${response.status})`); setClassroomSession(body as ClassroomSession) }
     catch(e) { setError(e instanceof Error ? e.message : 'Could not start classroom session.') } finally { setSessionBusy(false) }
   }
   async function changeClassroomSession(action:'pause'|'resume'|'end') {
     if (!classroomSession) return
     setSessionBusy(true); setError('')
-    try { const response = await fetch(`${API}/classroom/sessions/${classroomSession.session_id}/action`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action}) }); const body = await response.json(); if (!response.ok) throw new Error(body?.detail || `Could not ${action} session (HTTP ${response.status})`); setClassroomSession(action === 'end' ? null : body as ClassroomSession) }
+    try { const response = await apiFetch(`/classroom/sessions/${classroomSession.session_id}/action`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action}) }); const body = await response.json(); if (!response.ok) throw new Error(body?.detail || `Could not ${action} session (HTTP ${response.status})`); setClassroomSession(action === 'end' ? null : body as ClassroomSession) }
     catch(e) { setError(e instanceof Error ? e.message : `Could not ${action} classroom session.`) } finally { setSessionBusy(false) }
   }
 
@@ -86,7 +86,7 @@ export default function LiveDetection() {
 
     try {
 
-      const response = await fetch(`${API}/health`, { cache: 'no-store' })
+      const response = await apiFetch('/health')
 
       if (!response.ok) throw new Error(`Backend returned HTTP ${response.status}`)
 
@@ -228,7 +228,7 @@ export default function LiveDetection() {
 
           const params = new URLSearchParams({ camera_fps: String(cameraFpsRef.current ?? 0), camera_name: devices.find(d => d.deviceId === selected)?.label || 'Webcam', confidence: String(aiConfig.confidence), imgsz: String(aiConfig.imgsz), tile: String(aiConfig.tileEnabled ? aiConfig.imgsz : 0), confirm_frames: String(aiConfig.confirmFrames), cooldown_seconds: String(aiConfig.cooldownSeconds), verification_threshold: String(aiConfig.verificationThreshold), verification_margin: String(aiConfig.verificationMargin) })
 
-          const response = await fetch(`${API}/cameras/${encodeURIComponent(cameraId)}/frames?${params}`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob, cache: 'no-store' })
+          const response = await apiFetch(`/cameras/${encodeURIComponent(cameraId)}/frames?${params}`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob })
 
           if (response.status === 429) {
 

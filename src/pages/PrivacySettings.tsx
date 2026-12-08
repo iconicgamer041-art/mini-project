@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { AlertTriangle, CalendarClock, Check, Database, Download, FileLock2, Info, LockKeyhole, Save, ShieldCheck, Trash2 } from 'lucide-react'
 import { Card, CardHeading, Field, PageHeader, Select, Toggle } from '../components/ui'
 import { getAdminToken, saveAdminToken } from '../services/adminAccess'
+import { apiFetch } from '../services/api'
 
-const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 
 export default function PrivacySettings() {
   const [evidence, setEvidence] = useState(false); const [retention, setRetention] = useState('7'); const [saved, setSaved] = useState(false)
@@ -14,7 +14,7 @@ export default function PrivacySettings() {
     if (!value) return
     setBusy(true)
     try {
-      const response = await fetch(`${API}/admin/evidence`,{headers:{Authorization:`Bearer ${value}`},cache:'no-store'})
+      const response = await apiFetch('/admin/evidence',{headers:{Authorization:`Bearer ${value}`}})
       const payload=await response.json().catch(()=>null)
       if(!response.ok)throw new Error(payload?.detail||`Admin API returned HTTP ${response.status}`)
       setEvidence(Boolean(payload.enabled));setAdminStatus('Administrator access verified')
@@ -29,7 +29,7 @@ export default function PrivacySettings() {
     setBusy(true)
     try {
       const params=new URLSearchParams({enabled:String(enabled),consent_confirmed:String(enabled)})
-      const response=await fetch(`${API}/admin/evidence?${params}`,{method:'PUT',headers:{Authorization:`Bearer ${token}`}})
+      const response=await apiFetch(`/admin/evidence?${params}`,{method:'PUT',headers:{Authorization:`Bearer ${token}`}})
       const payload=await response.json().catch(()=>null)
       if(!response.ok)throw new Error(payload?.detail||`Admin API returned HTTP ${response.status}`)
       setEvidence(Boolean(payload.enabled));setAdminStatus(enabled?'Evidence enabled by authorized administrator':'Evidence capture disabled')
@@ -42,7 +42,7 @@ export default function PrivacySettings() {
     const message=path.endsWith('/evidence')?'Permanently delete all saved evidence image crops?':'Permanently delete all phone detection records, dashboard/history counts, analytics records, and saved evidence images? Stop active cameras first; new confirmed detections may be recorded again.'
     if(!window.confirm(message))return
     setBusy(true);setOperationError('')
-    try{const response=await fetch(`${API}${path}`,{method:verb,headers:{Authorization:`Bearer ${token}`}});const payload=await response.json().catch(()=>null);if(!response.ok)throw new Error(payload?.detail||`Request returned HTTP ${response.status}`);setAdminStatus(path.endsWith('/evidence')?`Deleted ${payload.evidence_files_removed??0} evidence files`:'All detection records and associated evidence have been deleted.')}
+    try{const response=await apiFetch(path,{method:verb,headers:{Authorization:`Bearer ${token}`}});const payload=await response.json().catch(()=>null);if(!response.ok)throw new Error(payload?.detail||`Request returned HTTP ${response.status}`);setAdminStatus(path.endsWith('/evidence')?`Deleted ${payload.evidence_files_removed??0} evidence files`:'All detection records and associated evidence have been deleted.')}
     catch(e){setOperationError(e instanceof Error?e.message:'Could not delete the requested data')}
     finally{setBusy(false)}
   }

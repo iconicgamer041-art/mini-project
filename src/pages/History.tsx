@@ -2,10 +2,10 @@ import { CalendarDays, ChevronLeft, ChevronRight, Download, Filter, Image, Searc
 import { useEffect, useMemo, useState } from 'react'
 import { Card, EmptyState, PageHeader, Select } from '../components/ui'
 import { getAdminToken } from '../services/adminAccess'
+import { apiFetch } from '../services/api'
 
 type DetectionRecord = { id: number; camera_id: string; camera_name: string; occurred_at: string; confidence_percent: number; evidence_available: boolean }
 type DetectionPage = { items: DetectionRecord[]; total: number; cameras: { camera_id: string; camera_name: string }[] }
-const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 const PAGE_SIZE = 10
 
 export default function History() {
@@ -18,7 +18,7 @@ export default function History() {
     if (query) params.set('search',query)
     if (camera !== 'all') params.set('camera_id',camera)
     if ('date_from' in range) { params.set('date_from',range.date_from!); params.set('date_to',range.date_to!) }
-    fetch(`${API}/detections?${params}`,{cache:'no-store'}).then(async response => { if(!response.ok) throw new Error(`API returned HTTP ${response.status}`); return await response.json() as DetectionPage }).then(value => { if(!cancelled){setData(value);setError('')} }).catch(e => { if(!cancelled)setError(e instanceof Error?e.message:'Could not load detection history') })
+    apiFetch(`/detections?${params}`).then(async response => { if(!response.ok) throw new Error(`API returned HTTP ${response.status}`); return await response.json() as DetectionPage }).then(value => { if(!cancelled){setData(value);setError('')} }).catch(e => { if(!cancelled)setError(e instanceof Error?e.message:'Could not load detection history') })
     return () => { cancelled=true }
   },[page,query,date,camera,range])
   const maxPage = Math.max(1,Math.ceil((data?.total??0)/PAGE_SIZE))
@@ -27,7 +27,7 @@ export default function History() {
     try {
       const token = getAdminToken()
       if (!token) throw new Error('Add your administrator API token in Privacy & Evidence settings to view protected evidence.')
-      const response = await fetch(`${API}/admin/detections/${eventId}/evidence`,{headers:{Authorization:`Bearer ${token}`},cache:'no-store'})
+      const response = await apiFetch(`/admin/detections/${eventId}/evidence`,{headers:{Authorization:`Bearer ${token}`}})
       if(!response.ok){const detail=await response.json().catch(()=>null);throw new Error(detail?.detail||`Evidence request returned HTTP ${response.status}`)}
       const blob=await response.blob(); const url=URL.createObjectURL(blob); setSelectedEvidence({id:eventId,url})
     } catch(e) { setEvidenceError(e instanceof Error?e.message:'Evidence could not be loaded') } finally { setLoadingEvidence(false) }

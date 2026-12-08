@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { FileImage, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Card, EmptyState, PageHeader, StatusPill } from '../components/ui'
 import { getAdminToken } from '../services/adminAccess'
+import { apiFetch } from '../services/api'
 import { Link } from 'react-router-dom'
 
 type EventRow = { id: number; camera_name: string; occurred_at: string; confidence_percent: number; evidence_available: boolean }
 type EvidenceItem = EventRow & { imageUrl: string }
-const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 
 export default function EvidenceGallery() {
   const [items, setItems] = useState<EvidenceItem[]>([])
@@ -21,19 +21,19 @@ export default function EvidenceGallery() {
       const token = getAdminToken()
       let backendEvidenceEnabled: boolean | null = null
       try {
-        const health = await fetch(`${API}/health`, { cache: 'no-store' })
+        const health = await apiFetch('/health')
         if (health.ok) { backendEvidenceEnabled = Boolean((await health.json()).evidence_enabled); setEvidenceEnabled(backendEvidenceEnabled) }
       } catch { /* Evidence availability remains unknown while the local API is offline. */ }
       if (!token) { setItems([]); setMessage(backendEvidenceEnabled === false ? 'Evidence capture is off, so no images have been saved. Administrator authorization and classroom consent are required to enable it.' : 'Enter and verify the administrator token in Privacy Settings to view private evidence.'); return }
       setLoading(true); setMessage('')
       try {
-        const response = await fetch(`${API}/detections?limit=100`, { cache: 'no-store' })
+        const response = await apiFetch('/detections?limit=100')
         if (!response.ok) throw new Error(`Detection history returned HTTP ${response.status}`)
         const payload = await response.json() as { items: EventRow[] }
         const rows = payload.items.filter(row => row.evidence_available)
         const gallery: EvidenceItem[] = []
         for (const row of rows) {
-          const image = await fetch(`${API}/admin/detections/${row.id}/evidence`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
+          const image = await apiFetch(`/admin/detections/${row.id}/evidence`, { headers: { Authorization: `Bearer ${token}` } })
           if (!image.ok) continue
           const url = URL.createObjectURL(await image.blob()); urls.push(url); gallery.push({ ...row, imageUrl: url })
         }

@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Camera, ChevronDown, CircleHelp, FileImage, FlaskConical, LoaderCircle, Play, ShieldCheck, Upload, X } from 'lucide-react'
 import { Card, CardHeading, EmptyState, PageHeader, Select, StatusPill } from '../components/ui'
 import { getAIConfig } from '../services/aiConfig'
+import { apiFetch } from '../services/api'
 
 type Prediction = { class_id: number; class_name: string; confidence: number; confidence_percent: number; x1: number; y1: number; x2: number; y2: number }
 type ThresholdCount = { threshold: number; count: number }
 type Verification = { detector_confidence: number; verification_label: string; verification_score: number | null; verification_margin: number | null; verification_status: string; verification_reason: string; x1: number; y1: number; x2: number; y2: number }
 type Diagnostic = { artifact_id: string | null; model: string; device: string; fp16: boolean; phone_class_id: number; frame_width: number; frame_height: number; input_pixel_format: string; imgsz: number; tile: number | null; candidate_count_all_classes: number; candidate_count_phone: number; inference_ms: number; verification_ms: number; total_pipeline_ms: number; gpu_memory_allocated_mb: number | null; threshold_counts: ThresholdCount[]; predictions: Prediction[]; verification_model: string | null; verification_ready: boolean; verification_threshold: number; verification_margin_required: number; verification: Verification[]; original_jpeg_base64: string; annotated_jpeg_base64: string }
 type Health = { status: string; model_ready: boolean; model: string; phone_class_id: number | null; device: string | null; error: string | null }
-const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 const THRESHOLDS = '0.01,0.02,0.03,0.05,0.10,0.15,0.20,0.25,0.35'
 
 export default function AITesting() {
@@ -29,7 +29,7 @@ export default function AITesting() {
   useEffect(() => {
     let active = true
     const refresh = async () => {
-      try { const response = await fetch(`${API}/health`, { cache: 'no-store' }); if (!response.ok) throw new Error('Health request failed'); const value = await response.json() as Health; if (active) setHealth(value) }
+      try { const response = await apiFetch('/health'); if (!response.ok) throw new Error('Health request failed'); const value = await response.json() as Health; if (active) setHealth(value) }
       catch { if (active) setHealth(null) }
     }
     void refresh()
@@ -68,7 +68,7 @@ export default function AITesting() {
       form.append('file', file, file.name)
       const config = getAIConfig()
       const params = new URLSearchParams({ thresholds: THRESHOLDS, imgsz, tile, save_debug: String(saveArtifacts), verification_threshold: String(config.verificationThreshold), verification_margin: String(config.verificationMargin) })
-      const response = await fetch(`${API}/ai-tests/infer?${params}`, { method: 'POST', body: form, cache: 'no-store' })
+      const response = await apiFetch(`/ai-tests/infer?${params}`, { method: 'POST', body: form })
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(payload?.detail?.message || payload?.detail || `Diagnostic returned HTTP ${response.status}`)
       setDiagnostic(payload as Diagnostic)
