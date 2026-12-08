@@ -255,6 +255,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .live-toolbar > .select-wrap { width: min(100%, 340px); }
 .live-toolbar-actions { display: flex; align-items: center; gap: 8px; }
 .live-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, .75fr); gap: 14px; align-items: start; }
+.live-primary-column { display: grid; align-content: start; gap: 12px; min-width: 0; }
 .live-view-card { padding: 10px; }
 .live-view { position: relative; height: clamp(390px, 52vw, 660px); overflow: hidden; color: #fff; background: #111; border: 1px solid #222; border-radius: 9px; }
 .live-view.has-stream { background: #111; }
@@ -323,7 +324,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hardware-state span { color: var(--text-secondary); }
 .hardware-state b { color: var(--text); font-weight: 600; text-align: right; }
 .processing-card > small { display: block; margin-top: 9px; color: var(--text-secondary); font-size: 9px; line-height: 1.4; }
-.live-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 14px; margin-top: 14px; }
 .live-detection-list > div { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .live-detection-list > div:last-child { border: 0; }
 .live-detection-list > div > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -541,7 +541,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .page-header h1 { font-size: 25px; }
   .page-header .header-action { width: 100%; flex-wrap: wrap; }
   .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dashboard-grid, .lower-grid, .live-layout, .live-bottom-grid, .analytics-grid { grid-template-columns: 1fr; }
+  .dashboard-grid, .lower-grid, .live-layout, .analytics-grid { grid-template-columns: 1fr; }
   .classroom-grid { grid-template-columns: 1fr; }
   .classroom-session-banner { align-items:flex-start; flex-direction:column; }
   .trend-card { grid-column: auto; }
