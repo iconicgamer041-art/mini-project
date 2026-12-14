@@ -6,6 +6,7 @@ import { Card, CardHeading, EmptyState, PageHeader, Select, StatusPill } from '.
 
 import { getAIConfig, type AIConfig } from '../services/aiConfig'
 import { API, apiFetch } from '../services/api'
+import { cameraApiId, getCameraProfiles } from '../services/cameraRegistry'
 
 
 
@@ -59,7 +60,7 @@ export default function LiveDetection() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   const cameraFpsRef = useRef<number | null>(null)
-  const cameraId = `web-${(selected || 'default').slice(0, 18)}`
+  const cameraId = cameraApiId(selected || 'default')
 
   useEffect(() => {
     let cancelled = false
@@ -70,7 +71,7 @@ export default function LiveDetection() {
 
   async function beginClassroomSession() {
     setSessionBusy(true); setError('')
-    try { const cameraName = devices.find(d => d.deviceId === selected)?.label || 'Webcam'; const response = await apiFetch('/classroom/sessions', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({camera_id:cameraId,camera_name:cameraName}) }); const body = await response.json(); if (!response.ok) throw new Error(body?.detail || `Could not start session (HTTP ${response.status})`); setClassroomSession(body as ClassroomSession) }
+    try { const cameraName = getCameraProfiles().find(camera => camera.deviceId === selected)?.name || devices.find(d => d.deviceId === selected)?.label || 'Webcam'; const response = await apiFetch('/classroom/sessions', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({camera_id:cameraId,camera_name:cameraName}) }); const body = await response.json(); if (!response.ok) throw new Error(body?.detail || `Could not start session (HTTP ${response.status})`); setClassroomSession(body as ClassroomSession) }
     catch(e) { setError(e instanceof Error ? e.message : 'Could not start classroom session.') } finally { setSessionBusy(false) }
   }
   async function changeClassroomSession(action:'pause'|'resume'|'end') {
@@ -204,7 +205,7 @@ export default function LiveDetection() {
 
     const video = videoRef.current
 
-    const cameraId = `web-${(selected || 'default').slice(0, 18)}`
+    const cameraId = cameraApiId(selected || 'default')
 
     const sendNewestFrame = async () => {
 
@@ -226,7 +227,8 @@ export default function LiveDetection() {
 
           if (!blob) throw new Error('Could not encode the camera frame.')
 
-          const params = new URLSearchParams({ camera_fps: String(cameraFpsRef.current ?? 0), camera_name: devices.find(d => d.deviceId === selected)?.label || 'Webcam', confidence: String(aiConfig.confidence), imgsz: String(aiConfig.imgsz), tile: String(aiConfig.tileEnabled ? aiConfig.imgsz : 0), confirm_frames: String(aiConfig.confirmFrames), cooldown_seconds: String(aiConfig.cooldownSeconds), verification_threshold: String(aiConfig.verificationThreshold), verification_margin: String(aiConfig.verificationMargin) })
+          const cameraName = getCameraProfiles().find(camera => camera.deviceId === selected)?.name || devices.find(d => d.deviceId === selected)?.label || 'Webcam'
+          const params = new URLSearchParams({ camera_fps: String(cameraFpsRef.current ?? 0), camera_name: cameraName, confidence: String(aiConfig.confidence), imgsz: String(aiConfig.imgsz), tile: String(aiConfig.tileEnabled ? aiConfig.imgsz : 0), confirm_frames: String(aiConfig.confirmFrames), cooldown_seconds: String(aiConfig.cooldownSeconds), verification_threshold: String(aiConfig.verificationThreshold), verification_margin: String(aiConfig.verificationMargin) })
 
           const response = await apiFetch(`/cameras/${encodeURIComponent(cameraId)}/frames?${params}`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob })
 
@@ -322,7 +324,8 @@ export default function LiveDetection() {
 
     try {
 
-      const media = await navigator.mediaDevices.getUserMedia({ video: { deviceId: selected ? { exact: selected } : undefined, width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30 } }, audio: false })
+      const profile = getCameraProfiles().find(camera => camera.deviceId === selected)
+      const media = await navigator.mediaDevices.getUserMedia({ video: { deviceId: selected ? { exact: selected } : undefined, width: { ideal: profile?.width ?? 3840 }, height: { ideal: profile?.height ?? 2160 }, frameRate: { ideal: 30 } }, audio: false })
 
       setStream(media); setPermission('granted')
 
@@ -364,7 +367,7 @@ export default function LiveDetection() {
 
   return <><PageHeader eyebrow="CAMERA MONITORING" title="Live detection" description="Show verified phone detections and anonymous person counts from the selected camera." action={<StatusPill status={statusLabel} tone={statusTone} />} />
 
-    <div className="live-toolbar"><Select label="Camera source" value={selected} onChange={selectCamera} options={devices.length ? devices.map(d => ({ label: d.label, value: d.deviceId })) : [{ label: 'No cameras detected', value: '' }]} /><div className="live-toolbar-actions"><button className="button button-secondary button-small" onClick={() => { void refreshHealth(); setAiConfig(getAIConfig()) }} title="Refresh AI service connection"><RefreshCw size={14}/></button>{stream ? <button className="button button-danger" onClick={stopCamera}><Square size={15} fill="currentColor"/> Stop monitoring</button> : <button className="button button-primary" onClick={startCamera} disabled={permission === 'requesting'}>{permission === 'requesting' ? <LoaderCircle className="spin" size={16}/> : <Play size={15} fill="currentColor"/>}{permission === 'requesting' ? 'Requesting access…' : 'Start monitoring'}</button>}</div></div>
+    <div className="live-toolbar"><Select label="Camera source" value={selected} onChange={selectCamera} options={devices.length ? devices.map(d => ({ label: getCameraProfiles().find(camera => camera.deviceId === d.deviceId)?.name || d.label, value: d.deviceId })) : [{ label: 'No cameras detected', value: '' }]} /><div className="live-toolbar-actions"><button className="button button-secondary button-small" onClick={() => { void refreshHealth(); setAiConfig(getAIConfig()) }} title="Refresh AI service connection"><RefreshCw size={14}/></button>{stream ? <button className="button button-danger" onClick={stopCamera}><Square size={15} fill="currentColor"/> Stop monitoring</button> : <button className="button button-primary" onClick={startCamera} disabled={permission === 'requesting'}>{permission === 'requesting' ? <LoaderCircle className="spin" size={16}/> : <Play size={15} fill="currentColor"/>}{permission === 'requesting' ? 'Requesting access…' : 'Start monitoring'}</button>}</div></div>
 
     <Card className="classroom-session-controls"><div><b>Classroom activity session</b><small>{classroomSession ? `${classroomSession.status} · ${classroomSession.camera_name} · sparse aggregate counts only` : 'Start a privacy-preserving aggregate session for this camera.'}</small></div><div className="header-button-row">{!classroomSession ? <button className="button button-secondary button-small" onClick={() => void beginClassroomSession()} disabled={!stream || sessionBusy}><Play size={14}/> Start session</button> : <>{classroomSession.status === 'active' ? <button className="button button-secondary button-small" onClick={() => void changeClassroomSession('pause')} disabled={sessionBusy}><Pause size={14}/> Pause</button> : <button className="button button-secondary button-small" onClick={() => void changeClassroomSession('resume')} disabled={sessionBusy}><Play size={14}/> Resume</button>}<button className="button button-danger button-small" onClick={() => void changeClassroomSession('end')} disabled={sessionBusy}><Square size={13}/> End session</button></>}</div></Card>
     {!health?.model_ready && <div className="error-banner"><AlertCircle size={17}/><span>{health ? `AI service unavailable: ${health.error || 'model is not ready'}` : `FastAPI is not reachable at ${API}/health. Start the backend with the command in the project README.`}</span><button onClick={() => void refreshHealth()} aria-label="Retry backend connection"><RefreshCw size={15}/></button></div>}
@@ -377,7 +380,7 @@ export default function LiveDetection() {
 
       <canvas ref={overlayRef} className="camera-overlay" aria-label="Detected phone bounding boxes"/>
 
-      {stream && <><div className="view-hud"><span className="recording-indicator"><span className={health?.model_ready && health.verification?.ready ? 'green-dot' : 'red-dot'}/>{health?.model_ready && health.verification?.ready ? 'AI ACTIVE' : 'VERIFICATION REQUIRED'}</span><span className="view-camera-name">{devices.find(d => d.deviceId === selected)?.label ?? 'Camera'}{actualSettings?.width && actualSettings.height ? ` · ${actualSettings.width}Ã—${actualSettings.height}` : ''}</span><button onClick={openFullscreen} className="hud-button" title="Fullscreen" aria-label="Fullscreen"><Maximize2 size={16}/></button></div><div className="view-safe-note"><ShieldCheck size={14}/>{health?.model_ready ? 'Local phone detection · no face recognition' : 'Local camera preview · inference unavailable'}</div></>}
+      {stream && <><div className="view-hud"><span className="recording-indicator"><span className={health?.model_ready && health.verification?.ready ? 'green-dot' : 'red-dot'}/>{health?.model_ready && health.verification?.ready ? 'AI ACTIVE' : 'VERIFICATION REQUIRED'}</span><span className="view-camera-name">{getCameraProfiles().find(camera => camera.deviceId === selected)?.name || devices.find(d => d.deviceId === selected)?.label || 'Camera'}{actualSettings?.width && actualSettings.height ? ` · ${actualSettings.width}Ã—${actualSettings.height}` : ''}</span><button onClick={openFullscreen} className="hud-button" title="Fullscreen" aria-label="Fullscreen"><Maximize2 size={16}/></button></div><div className="view-safe-note"><ShieldCheck size={14}/>{health?.model_ready ? 'Local phone detection · no face recognition' : 'Local camera preview · inference unavailable'}</div></>}
 
       {stream && health?.model_ready && result?.detections.length === 0 && <div className="detection-overlay-placeholder"><Focus size={14}/>No confirmed phones in this frame</div>}
 

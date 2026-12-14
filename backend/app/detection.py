@@ -446,6 +446,13 @@ class DetectionService:
     def camera_status(self) -> list[dict[str, Any]]:
         now = time.monotonic()
         with self.cameras_lock:
+            stale_ids = []
+            for camera_id, state in self.cameras.items():
+                with state.lock:
+                    if state.last_frame_at and now - state.last_frame_at > 60:
+                        stale_ids.append(camera_id)
+            for camera_id in stale_ids:
+                self.cameras.pop(camera_id, None)
             states = list(self.cameras.items())
         output = []
         for camera_id, state in states:

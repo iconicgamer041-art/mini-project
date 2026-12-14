@@ -404,6 +404,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .multi-camera-empty { display: grid; justify-items: center; padding: 25px 16px; color: var(--text-secondary); border: 1px dashed var(--border-strong); border-radius: 9px; text-align: center; }
 .multi-camera-empty p { max-width: 340px; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
 .local-save-note { display: flex; align-items: center; gap: 7px; margin-top: 12px; color: var(--text-secondary); font-size: 10px; }
+.camera-add-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:19px; }
+.camera-add-form .button { align-self:end; }
+.camera-permission-button { margin-top:13px; }
+.camera-feedback { margin-top:12px; }
+.camera-capacity { display:grid; gap:14px; }
+.camera-capacity > div { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); color:var(--text-secondary); font-size:11px; }
+.camera-capacity > div b { color:var(--text); font-size:16px; }
+.camera-capacity p { margin:0; color:var(--text-secondary); font-size:10px; line-height:1.55; }
+.camera-live-section { display:grid; gap:12px; margin:17px 0; }
+.camera-live-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.camera-live-heading h2 { margin:0; color:var(--text); font-size:17px; letter-spacing:-.3px; }
+.camera-live-heading p { margin:5px 0 0; color:var(--text-secondary); font-size:11px; }
+.camera-feed-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.camera-feed-tile { min-width:0; padding:13px; }
+.camera-feed-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.camera-feed-heading b,.camera-feed-heading small { display:block; overflow:hidden; max-width:100%; text-overflow:ellipsis; white-space:nowrap; }
+.camera-feed-heading b { color:var(--text); font-size:12px; }
+.camera-feed-heading small { margin-top:3px; color:var(--text-secondary); font-size:10px; }
+.camera-feed-frame { position:relative; display:grid; aspect-ratio:16/9; overflow:hidden; place-items:center; background:#080808; border-radius:8px; }
+.camera-feed-frame video { width:100%; height:100%; object-fit:contain; }
+.camera-feed-frame canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.camera-frame-wait { position:absolute; bottom:8px; left:8px; padding:5px 7px; color:#fff; background:#111c; border-radius:5px; font-size:9px; }
+.camera-feed-error { display:flex; align-items:center; gap:6px; margin-top:8px; color:var(--amber); font-size:10px; }
+.camera-feed-metrics { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; color:var(--text-secondary); font-size:9px; }
+.camera-feed-metrics b { color:var(--text); font-size:11px; }
 
 /* AI configuration controls and evaluation workspace. */
 .settings-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .7fr); gap: 15px; align-items: start; }
@@ -530,7 +555,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .sidebar-wrap { width: 218px; }
   .main-area { margin-left: 218px; }
   .live-layout { grid-template-columns: minmax(0, 1fr) 245px; }
-  .settings-layout, .privacy-settings-grid, .camera-settings-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings-layout, .privacy-settings-grid, .camera-settings-grid, .camera-feed-grid { grid-template-columns: minmax(0, 1fr); }
   .settings-aside, .privacy-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .diagnostic-grid, .testing-grid { grid-template-columns: 1fr; }
 }
@@ -570,6 +595,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .api-settings-button span { display:none; }
   .api-settings-dialog { padding:22px 18px 18px; }
   .api-settings-actions .button { flex:1; padding:0 8px; }
+  .camera-add-form { grid-template-columns:minmax(0,1fr); }
+  .camera-live-heading { align-items:flex-start; flex-direction:column; }
 }
 @media (max-width: 520px) {
   .topbar { padding: 0 10px; }
